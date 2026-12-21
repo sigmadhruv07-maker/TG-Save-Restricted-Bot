@@ -56,7 +56,7 @@ async def login_start(client: Client, message: Message):
 
     if not await db.is_user_exist(user_id):
         await db.add_user(user_id, message.from_user.first_name or "User")
-   
+
     user_data = await db.get_session(user_id)
     if user_data:
         return await message.reply(
@@ -64,9 +64,9 @@ async def login_start(client: Client, message: Message):
             "To switch accounts, first use /logout.",
             parse_mode=enums.ParseMode.HTML
         )
-   
+
     LOGIN_STATE[user_id] = {"step": "WAITING_PHONE", "data": {}}
-   
+
     progress = PROGRESS_STEPS["WAITING_PHONE"]
     await message.reply(
         f"<b>👋 Hey! Let's log you in smoothly 🌟</b>\n\n"
@@ -82,10 +82,10 @@ async def login_start(client: Client, message: Message):
 @Client.on_message(filters.private & filters.command("logout"))
 async def logout(client: Client, message: Message):
     user_id = message.from_user.id
-   
+
     if user_id in LOGIN_STATE:
         del LOGIN_STATE[user_id]
-   
+
     await db.set_session(user_id, session=None)
     await message.reply(
         "<b>🚪 Logout Successful! 👋</b>\n\n"
@@ -105,16 +105,16 @@ async def cancel_login(client: Client, message: Message):
         BATCH_STATE.pop(user_id, None)
     except Exception:
         pass
-   
+
     if user_id in LOGIN_STATE:
         state = LOGIN_STATE[user_id]
-       
+
         if "data" in state and "client" in state["data"]:
             try:
                 await state["data"]["client"].disconnect()
             except:
                 pass
-       
+
         del LOGIN_STATE[user_id]
         await message.reply(
             "<b>❌ Login process cancelled. 😌</b>",
@@ -139,7 +139,7 @@ async def login_handler(bot: Client, message: Message):
     state = LOGIN_STATE[user_id]
     step = state["step"]
     progress = PROGRESS_STEPS.get(step, "")
-   
+
     if text.strip().lower() == "❌ cancel":
         if "data" in state and "client" in state["data"]:
             try:
@@ -153,36 +153,36 @@ async def login_handler(bot: Client, message: Message):
             reply_markup=remove_keyboard
         )
         return
-   
+
     if step == "WAITING_PHONE":
         phone_number = "".join(text.split())
-       
+
         temp_client = Client(
             name=f"session_{user_id}",
             api_id=API_ID,
             api_hash=API_HASH,
             in_memory=True
         )
-       
+
         status_msg = await message.reply(
             f"<b>🔄 Connecting to Telegram... 🌐</b>\n\n<i>Progress: {progress}</i>",
             parse_mode=enums.ParseMode.HTML
         )
-       
+
         animation_task = asyncio.create_task(animate_loading(status_msg))
-       
+
         try:
             await temp_client.connect()
             animation_task.cancel()
-       
+
             code = await temp_client.send_code(phone_number)
-           
+
             state["data"]["client"] = temp_client
             state["data"]["phone"] = phone_number
             state["data"]["hash"] = code.phone_code_hash
             state["step"] = "WAITING_CODE"
             progress = PROGRESS_STEPS["WAITING_CODE"]
-           
+
             await status_msg.edit(
                 f"<b>📩 OTP Sent to your app! 📲</b>\n\n"
                 f"<i>Progress: {progress}</i>\n\n"
@@ -192,7 +192,7 @@ async def login_handler(bot: Client, message: Message):
                 "💡 Enter it within 2-3 minutes, and don't run /login again.</blockquote>",
                 parse_mode=enums.ParseMode.HTML
             )
-           
+
         except PhoneNumberInvalid:
             try:
                 await status_msg.delete()
@@ -220,7 +220,7 @@ async def login_handler(bot: Client, message: Message):
             )
             await temp_client.disconnect()
             del LOGIN_STATE[user_id]
-   
+
     elif step == "WAITING_CODE":
         raw = text.strip()
         # The code we sign in with must be plain digits, but Telegram blocks the
@@ -246,13 +246,13 @@ async def login_handler(bot: Client, message: Message):
             f"<b>🔍 Verifying code... 🔍</b>\n\n<i>Progress: {progress}</i>",
             parse_mode=enums.ParseMode.HTML
         )
-       
+
         animation_task = asyncio.create_task(animate_loading(status_msg, duration=3))
-       
+
         try:
             await temp_client.sign_in(phone_number, phone_hash, phone_code)
             animation_task.cancel()
-           
+
             await finalize_login(status_msg, temp_client, user_id)
         except PhoneCodeInvalid:
             animation_task.cancel()
@@ -302,7 +302,7 @@ async def login_handler(bot: Client, message: Message):
             LOGIN_STATE.pop(user_id, None)
         except SessionPasswordNeeded:
             animation_task.cancel()
-           
+
             state["step"] = "WAITING_PASSWORD"
             progress = PROGRESS_STEPS["WAITING_PASSWORD"]
             await status_msg.edit(
@@ -327,7 +327,7 @@ async def login_handler(bot: Client, message: Message):
             )
             await temp_client.disconnect()
             del LOGIN_STATE[user_id]
-   
+
     elif step == "WAITING_PASSWORD":
         # Passwords can contain spaces - never strip them. Delete the message so
         # the password does not sit in the chat history.
@@ -338,14 +338,14 @@ async def login_handler(bot: Client, message: Message):
             await message.delete()
         except Exception:
             pass
-       
+
         status_msg = await message.reply(
             f"<b>🔑 Checking password... 🔑</b>\n\n<i>Progress: {progress}</i>",
             parse_mode=enums.ParseMode.HTML
         )
-       
+
         animation_task = asyncio.create_task(animate_loading(status_msg, duration=3))
-       
+
         try:
             await temp_client.check_password(password=password)
             animation_task.cancel()
@@ -377,12 +377,12 @@ async def finalize_login(status_msg: Message, temp_client, user_id):
     try:
         session_string = await temp_client.export_session_string()
         await temp_client.disconnect()
-       
+
         await db.set_session(user_id, session=session_string)
-       
+
         if user_id in LOGIN_STATE:
             del LOGIN_STATE[user_id]
-           
+
         await status_msg.reply(
             "<b>🎉 Login Successful! 🌟</b>\n\n"
             "<i>Progress: ✅ Phone Number → ✅ Code → ✅ Password</i>\n\n"
