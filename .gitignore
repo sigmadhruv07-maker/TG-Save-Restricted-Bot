@@ -38,10 +38,3 @@ logs.txt.*
 *downstatus.txt
 *upstatus.txt
 *before_*
-
-*.db
-*.sqlite
-*.sqlite3
-*.pem
-*.key
-*.jks

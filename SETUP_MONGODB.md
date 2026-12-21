@@ -40,14 +40,14 @@ You only need one value from this guide: **`DB_URI`** (the connection string).
 2. Copy the string. It looks like:
 
    ```
-   mongodb+srv://<username>:<password>@<cluster>/<database>
+   mongodb+srv://savebot:<password>@save-bot.xxxxx.mongodb.net/?retryWrites=true&w=majority
    ```
 
 3. Replace `<password>` with the password from step 2.
 4. Add a database name before the `?` so the bot uses it directly:
 
    ```
-   mongodb+srv://<username>:<password>@<cluster>/<database>
+   mongodb+srv://savebot:YOUR_PASSWORD@save-bot.xxxxx.mongodb.net/SaveRestricted2?retryWrites=true&w=majority
    ```
 
    Keep `DB_NAME=SaveRestricted2` in the environment too — it matches.
@@ -59,7 +59,7 @@ You only need one value from this guide: **`DB_URI`** (the connection string).
 If you already run a server, install MongoDB there and point `DB_URI` at it:
 
 ```
-mongodb+srv://<username>:<password>@<cluster>/<database>
+mongodb://<user>:<password>@<host>:27017/SaveRestricted2?authSource=admin
 ```
 
 Then set `DB_NAME=SaveRestricted2`. Make sure port 27017 is reachable from Render.

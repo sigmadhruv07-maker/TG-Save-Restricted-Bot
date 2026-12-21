@@ -8,7 +8,7 @@ from database.db import db
 @Client.on_message(filters.command("set_caption") & filters.private)
 async def set_caption(client: Client, message: Message):
     user_id = message.from_user.id
-
+    
     # 1. Ensure User Exists
     if not await db.is_user_exist(user_id):
         await db.add_user(user_id, message.from_user.first_name)
@@ -44,7 +44,7 @@ async def set_caption(client: Client, message: Message):
 @Client.on_message(filters.command("see_caption") & filters.private)
 async def see_caption(client: Client, message: Message):
     user_id = message.from_user.id
-
+    
     # 1. Ensure User Exists
     if not await db.is_user_exist(user_id):
         await db.add_user(user_id, message.from_user.first_name)
@@ -73,7 +73,7 @@ async def see_caption(client: Client, message: Message):
 @Client.on_message(filters.command("del_caption") & filters.private)
 async def del_caption(client: Client, message: Message):
     user_id = message.from_user.id
-
+    
     # 1. Ensure User Exists
     if not await db.is_user_exist(user_id):
         await db.add_user(user_id, message.from_user.first_name)
