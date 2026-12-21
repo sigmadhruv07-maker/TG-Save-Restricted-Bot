@@ -1,5 +1,8 @@
 import asyncio
 asyncio.set_event_loop(asyncio.new_event_loop())
+from integrity import verify_integrity
+verify_integrity()
+
 import cantarella.session  # Register /login and /logout handlers
 from pathlib import Path
 import re

@@ -26,7 +26,7 @@ UPI_NAME = os.environ.get("UPI_NAME", "DPRxMODzOWNER")
 # Static fallback QR (used only if the dynamic QR cannot be generated)
 QR_CODE = os.environ.get(
     "QR_CODE",
-    "https://raw.githubusercontent.com/R0Y4L-KING/save-restricted-bot/main/assets/upi_qr.png",
+    str(Path(__file__).resolve().parent.parent / "assets" / "upi_qr.png"),
 )
 PREMIUM_BANNER = os.environ.get(
     "SUBSCRIPTION", "https://graph.org/file/242b7f1b52743938d81f1.jpg"

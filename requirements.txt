@@ -22,3 +22,6 @@ Jinja2==3.0.3
 MarkupSafe==2.0.1
 werkzeug==2.0.2
 itsdangerous==2.0.1
+
+# Ed25519 source integrity verification
+cryptography>=41,<50
