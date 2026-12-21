@@ -1,0 +1,47 @@
+# Environment
+.env
+
+# Logs
+logs.txt
+*.log
+
+# Pyrogram session files (NEVER commit these)
+*.session
+*.session-journal
+cantarella_Login_Bot.session
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Secrets and local environment backups
+.env.*
+!.env.example
+
+# Local backups
+*.backup
+*.before-*
+*.blue-theme-backup
+*.disk-alert-backup
+
+# Runtime data and logs
+downloads/
+logs.txt.*
+*downstatus.txt
+*upstatus.txt
+*before_*
+
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+*.jks

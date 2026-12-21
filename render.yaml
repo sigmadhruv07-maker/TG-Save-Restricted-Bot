@@ -1,0 +1,69 @@
+services:
+  - type: web
+    name: save-restricted-bot
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: python3 bot.py
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      # --- Runtime ---
+      # Fully qualified version required. Matches the Dockerfile.
+      - key: PYTHON_VERSION
+        value: "3.10.13"
+      # --- Telegram Bot Credentials ---
+      - key: BOT_TOKEN
+        sync: false
+      - key: API_ID
+        sync: false
+      - key: API_HASH
+        sync: false
+      # --- Admin ---
+      - key: ADMINS
+        sync: false
+      # --- Database ---
+      - key: DB_URI
+        sync: false
+      - key: DB_NAME
+        value: SaveRestricted2
+      # --- Logging / Errors ---
+      - key: LOG_CHANNEL
+        sync: false
+      - key: ERROR_MESSAGE
+        value: "True"
+      # --- Premium / payment screen ---
+      - key: SUBSCRIPTION
+        value: https://graph.org/file/242b7f1b52743938d81f1.jpg
+      - key: UPI_ID
+        value: 20213904@axl
+      - key: UPI_NAME
+        value: ModAppsKing
+      - key: HELP_LINK
+        value: https://t.me/DPRxMODzOWNER
+      - key: QR_CODE
+        value: https://raw.githubusercontent.com/R0Y4L-KING/save-restricted-bot/main/assets/upi_qr.png
+      - key: PAY_URL
+        value: https://r0y4l-king.github.io/upi-pay/
+      # --- Start screen photos ---
+      - key: START_PHOTO
+        value: https://raw.githubusercontent.com/R0Y4L-KING/save-restricted-bot/main/assets/start_banner.jpg
+      - key: START_PHOTO_FALLBACK
+        value: https://raw.githubusercontent.com/R0Y4L-KING/save-restricted-bot/main/assets/start_fallback.jpg
+      # --- Ad / token verification (shortener) ---
+      - key: IS_VERIFY
+        value: "True"
+      - key: SHORTLINK_URL
+        value: shortxlinks.com
+      # Comma separated allowlist for the referer check (shortxlinks
+      # returns .in links while the API is on .com)
+      - key: SHORTLINK_HOST
+        value: shortxlinks.com,shortxlinks.in
+      # SECRET: paste your shortener API key in the Render dashboard (do NOT commit it)
+      - key: SHORTLINK_API
+        sync: false
+      - key: VERIFY_EXPIRE
+        value: "21600"
+      - key: TUT_VID
+        value: https://t.me/H0W_2_USE/85
